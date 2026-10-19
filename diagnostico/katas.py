@@ -8,50 +8,20 @@ manejo de errores, dataclasses y context managers. No requiere librerías extern
 
 from __future__ import annotations
 
-import string
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass
 
 
 # 1. Comprensiones -----------------------------------------------------------
 def palabras_por_longitud(texto: str) -> dict[int, list[str]]:
     """Agrupa palabras únicas (minúsculas, sin puntuación) por longitud, ordenadas."""
-
-    text = texto.lower()
-    regla = str.maketrans("", "", string.punctuation)
-    text = text.translate(regla)
-    text = text.split()
-    text = set(text)
-
-    listado = {}
-
-    for text in text:
-        longitud = len(text)
-
-        if longitud not in listado:
-            listado[longitud] = []
-
-        listado[longitud].append(text)
-
-    return sorted(listado.items())
+    raise NotImplementedError
 
 
 # 2. Colecciones -------------------------------------------------------------
 def top_n(frecuencias: Iterable[str], n: int) -> list[tuple[str, int]]:
     """Los n elementos más frecuentes; empate → orden alfabético."""
-
-    contador = {}
-    resultado = {}
-
-    for palabra in frecuencias:
-        if palabra in contador:
-            contador[palabra] += 1
-        else:
-            contador[palabra] = 1
-
-    for letra, Frenc in contador.items():
-        if Frenc == n:
-            resultado[letra] = Frenc
-
-    return sorted(resultado.items())
+    raise NotImplementedError
 
 
 # 3. Funciones de orden superior / closures ----------------------------------
@@ -90,7 +60,3 @@ class Cronometro:
 
     def __exit__(self, *exc: object) -> None:
         raise NotImplementedError
-
-
-print(palabras_por_longitud("El sol, el mar y la sal."))
-print(top_n(["b", "a", "b", "c", "a", "d"], 2))
