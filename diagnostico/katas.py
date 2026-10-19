@@ -7,7 +7,9 @@ manejo de errores, dataclasses y context managers. No requiere librerías extern
 """
 
 from __future__ import annotations
+
 import string
+
 
 # 1. Comprensiones -----------------------------------------------------------
 def palabras_por_longitud(texto: str) -> dict[int, list[str]]:
@@ -31,6 +33,7 @@ def palabras_por_longitud(texto: str) -> dict[int, list[str]]:
 
     return sorted(listado.items())
 
+
 # 2. Colecciones -------------------------------------------------------------
 def top_n(frecuencias: Iterable[str], n: int) -> list[tuple[str, int]]:
     """Los n elementos más frecuentes; empate → orden alfabético."""
@@ -50,15 +53,18 @@ def top_n(frecuencias: Iterable[str], n: int) -> list[tuple[str, int]]:
 
     return sorted(resultado.items())
 
+
 # 3. Funciones de orden superior / closures ----------------------------------
 def reintentar(veces: int) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Decorador: reintenta la función hasta `veces` si lanza excepción; luego la propaga."""
     raise NotImplementedError
 
+
 # 4. Generadores -------------------------------------------------------------
 def en_lotes[T](items: Iterable[T], tamano: int) -> Iterator[list[T]]:
     """Entrega listas de `tamano` elementos (la última puede ser menor). Perezoso."""
     raise NotImplementedError
+
 
 # 5. Dataclasses + propiedades -----------------------------------------------
 @dataclass
@@ -74,6 +80,7 @@ class Factura:
         """Debe lanzar ValueError si subtotal < 0 o iva fuera de [0, 1]."""
         raise NotImplementedError
 
+
 # 6. Context managers --------------------------------------------------------
 class Cronometro:
     """with Cronometro() as c: ...  → c.segundos tiene la duración del bloque."""
@@ -82,7 +89,8 @@ class Cronometro:
         raise NotImplementedError
 
     def __exit__(self, *exc: object) -> None:
-        raise NotImplementedError    
+        raise NotImplementedError
+
 
 print(palabras_por_longitud("El sol, el mar y la sal."))
 print(top_n(["b", "a", "b", "c", "a", "d"], 2))
