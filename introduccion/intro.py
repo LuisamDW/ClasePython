@@ -24,14 +24,21 @@ def saludo(nombre: str, formal: bool = False) -> str:
     saludo("Ana") → "Hola, Ana"        saludo("Ana", formal=True) → "Buenos días, Ana."
     Pista: f-strings y el método strip.
     """
-    raise NotImplementedError
+    nombre = nombre.strip()
+
+    if formal:
+        return f"Buenos días, {nombre}."
+    else:
+        return f"Hola, {nombre}"
 
 
 def main() -> None:
     """Imprime saludo("mundo"). Al final del archivo ya está el bloque
     `if __name__ == "__main__":` que la llama: pruebe `uv run python introduccion/intro.py`.
     """
-    raise NotImplementedError
+    print(saludo("Ana"))
+    print(saludo("Clara", True))
+    print(saludo("Mundo"))
 
 
 # 2. Bloques y condiciones --------------------------------------------------------------
@@ -41,7 +48,11 @@ def clasificar_temperatura(t: float) -> str:
     Menor que 0.3 → "precisa"; de 0.3 a 1 (incluido) → "equilibrada"; mayor que 1 → "creativa".
     Si es negativa o mayor que 2: ValueError.
     """
-    raise NotImplementedError
+    # try
+    #    tiempo = t
+    #    if t > 0.3:
+
+    # raise NotImplementedError
 
 
 # 3. Recorrer y contar ------------------------------------------------------------------
@@ -89,7 +100,10 @@ def a_entero(texto: str, defecto: int = 0) -> int:
     a_entero(" 7 ") → 7     a_entero("4.2") → 0     a_entero("x", defecto=-1) → -1
     Pista: try / except ValueError.
     """
-    raise NotImplementedError
+    try:
+        return int(texto)
+    except:
+        return defecto
 
 
 # 8. Módulos de la biblioteca estándar --------------------------------------------------
@@ -98,7 +112,7 @@ def hipotenusa(a: float, b: float) -> float:
 
     Use math.sqrt (el import ya está arriba). hipotenusa(1, 1) → 1.41
     """
-    raise NotImplementedError
+    return round(math.sqrt(a**2 + b**2), 2)
 
 
 # 9. Clases -----------------------------------------------------------------------------
