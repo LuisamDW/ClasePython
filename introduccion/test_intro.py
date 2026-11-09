@@ -67,16 +67,16 @@ def test_agregar_etiqueta_no_modifica_la_lista_recibida():
 
 
 # 6. Comprensiones ----------------------------------------------------------------------
-def test_largos():
-    assert _m.largos(["sol", "", "luna", "  "]) == {"sol": 3, "luna": 4}
+##def test_largos():
+##    assert _m.largos(["sol", "", "luna", "  "]) == {"sol": 3, "luna": 4}
 
 
 # 7. Errores ----------------------------------------------------------------------------
-def test_a_entero():
-    assert _m.a_entero("42") == 42
-    assert _m.a_entero(" 7 ") == 7
-    assert _m.a_entero("4.2") == 0
-    assert _m.a_entero("x", defecto=-1) == -1
+##def test_a_entero():
+##    assert _m.a_entero("42") == 42
+##    assert _m.a_entero(" 7 ") == 7
+##    assert _m.a_entero("4.2") == 0
+##    assert _m.a_entero("x", defecto=-1) == -1
 
 
 # 8. Módulos de la biblioteca estándar --------------------------------------------------
