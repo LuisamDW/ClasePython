@@ -17,7 +17,7 @@ def ordenar_resultados(resultados: list[dict[str, Any]]) -> list[dict[str, Any]]
 
     Devuelve una lista nueva: no modifica la recibida.
     """
-    raise NotImplementedError
+    return sorted(resultados, key=lambda r: (-r["puntaje"], r["titulo"]))
 
 
 # 2. Funciones como argumentos -----------------------------------------------
@@ -39,7 +39,20 @@ def limitador(maximo: int) -> Callable[[int], bool]:
     True y descuenta si caben en el presupuesto restante; False y no descuenta si no caben.
     Lanza ValueError si tokens es negativo. Cada limitador es independiente.
     """
-    raise NotImplementedError
+    restante = maximo
+
+    def consumir(tokens):
+        nonlocal restante
+        if tokens < 0:
+            raise ValueError("el número de tokens no puede ser menor a cero")
+        if tokens > restante:
+            return False
+
+        restante -= tokens
+        return True
+    
+    return consumir
+
 
 
 # 5. Firma explícita y lista de permitidos (código seguro) -------------------
@@ -49,5 +62,16 @@ def construir_consulta(texto: str, /, *, limite: int = 5, **filtros: str) -> dic
     `texto` sin espacios a los lados y no vacío; `limite` entre 1 y 50.
     Solo se aceptan filtros de FILTROS_PERMITIDOS; cualquier otro → ValueError
     (nunca se pasan claves desconocidas a la capa de datos).
+    
+    FILTROS_PERMITIDOS = frozenset({"area", "anio", "idioma"}) -> Están definidos arriba
     """
-    raise NotImplementedError
+    texto = texto.strip()
+    if not texto:
+        raise ValueError("La consulta está vacia")
+    if not 1 <= limite <= 50:
+        raise ValueError("Limite debe estar entre 1 y 50")
+    desconocidas = filtros.keys() - FILTROS_PERMITIDOS
+    if desconocidas:
+        raise ValueError(f"filtro no permitido: {sorted(desconocidas)}")
+
+    return{"texto": texto, "limite": limite, "filtros": dict(filtros)}
