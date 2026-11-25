@@ -17,13 +17,8 @@ class EcoLLM:
 
     # taller: s04
     async def complete(self, messages: Sequence[Message], *, temperature: float = 0.2) -> str:
-<<<<<<< HEAD
-        ultimo = next((m for m in reversed(messages) if m.role is Role.USER), None)
-        return ultimo.content.upper() if ultimo else ""
-=======
         ultima = next((m for m in reversed(messages) if m.role is Role.USER), None)
         return ultima.content.upper() if ultima else ""
 
->>>>>>> s09-c2
 
 register_llm("eco", EcoLLM)
