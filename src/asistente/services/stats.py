@@ -1,12 +1,12 @@
 """Sesión 3: estadísticas del índice.
 
-Este archivo tiene problemas que no se ven a simple vista. Encuéntrelos con las herramientas:
-`uv run ruff check` y `uv run mypy src`. Las pruebas de tests/test_stats.py dicen qué se espera.
+En el punto de partida de la sesión 3 este archivo trae tres errores sembrados a propósito
+(un import sin usar, una función sin anotar y un None sin manejar) que se encuentran con
+`ruff check` y `mypy src`, no a ojo. Esta es la versión corregida.
 """
 
 from __future__ import annotations
 
-import json
 from collections import Counter
 from collections.abc import Sequence
 
@@ -23,9 +23,9 @@ def resumen_indice(docs: Sequence[Document], chunks: Sequence[Chunk]) -> dict[st
     }
 
 
-def promedio_caracteres(chunks):
+def promedio_caracteres(chunks: Sequence[Chunk]) -> float:
     """Largo promedio de los fragmentos; 0.0 si no hay ninguno."""
-    return sum(len(c.text) for c in chunks) / len(chunks)
+    return sum(len(c.text) for c in chunks) / len(chunks) if chunks else 0.0
 
 
 def titulo_mas_largo(docs: Sequence[Document]) -> str | None:
@@ -34,4 +34,5 @@ def titulo_mas_largo(docs: Sequence[Document]) -> str | None:
 
 def titulo_destacado(docs: Sequence[Document]) -> str:
     """El título más largo en mayúsculas, para un encabezado; vacío si no hay documentos."""
-    return titulo_mas_largo(docs).upper()
+    titulo = titulo_mas_largo(docs)
+    return titulo.upper() if titulo is not None else ""

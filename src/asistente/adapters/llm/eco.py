@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from asistente.adapters.llm.providers import register_llm
-from asistente.domain.models import Message
+from asistente.domain.models import Message, Role
 
 
 class EcoLLM:
@@ -17,7 +17,8 @@ class EcoLLM:
 
     # taller: s04
     async def complete(self, messages: Sequence[Message], *, temperature: float = 0.2) -> str:
-        raise NotImplementedError
+        ultima = next((m for m in reversed(messages) if m.role is Role.USER), None)
+        return ultima.content.upper() if ultima else ""
 
 
 register_llm("eco", EcoLLM)

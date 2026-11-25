@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
+from asistente.domain.errors import EmptyDocumentError
 from asistente.domain.models import Chunk, Document
 from asistente.domain.ports import EmbeddingProvider, UnitOfWork
 
@@ -30,9 +31,23 @@ class IndexingService:
 
         Lanza EmptyDocumentError si el documento no tiene texto.
         """
-        raise NotImplementedError
+        if doc.is_empty:
+            raise EmptyDocumentError(f"El documento {doc.title!r} está vacío")
+        chunks = doc.split_paragraphs() if self.chunking == "paragraphs" else doc.split()
+        vectors = self.embedder.embed([c.text for c in chunks])
+        # strict=True: si el proveedor devuelve menos vectores, falla aquí y no en silencio
+        for chunk, vector in zip(chunks, vectors, strict=True):
+            chunk.embedding = vector
+        return chunks
 
     # taller: s04
     def index(self, doc: Document) -> int:
         """Vectoriza y guarda el documento con sus fragmentos; devuelve cuántos son."""
-        raise NotImplementedError
+        if self.uow_factory is None:
+            raise RuntimeError("IndexingService necesita uow_factory para guardar")
+        chunks = self.vectorize(doc)  # fuera del with: la transacción dura lo mínimo
+        with self.uow_factory() as uow:
+            uow.documents.add(doc)
+            uow.chunks.add(chunks)
+            uow.commit()
+        return len(chunks)

@@ -66,3 +66,17 @@ def test_unit_of_work_commit():
         uow.chunks.add(chunks)
         uow.commit()
     assert doc.id in store.documents and len(store.chunks) == 1
+
+
+# taller: s09
+def test_replace_history_pone_el_resumen_en_el_sistema():
+    conv = Conversation(system_prompt="S")
+    for i in range(6):
+        conv.add(Role.USER, f"m{i}")
+    recientes = list(conv.messages[-2:])
+    conv.replace_history("El usuario es de Medellín.", recientes)
+    window = conv.window()
+    assert "El usuario es de Medellín." in window[0].content
+    assert [m.content for m in window[1:]] == ["m4", "m5"]
+    with pytest.raises(ValueError):
+        conv.replace_history("x", [window[0]])

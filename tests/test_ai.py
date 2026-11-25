@@ -42,6 +42,18 @@ def test_retrieve_trae_el_documento_correcto(rag):
     assert "vacaciones" in chunk.text.lower()
 
 
+# taller: s09
+async def test_answer_filtra_citas_inexistentes(store):
+    from asistente.services.rag import RagService
+
+    svc = RagService(
+        lambda: InMemoryUnitOfWork(store), HashingEmbedding(), FakeLLM([respuesta_json(fuente=99)])
+    )
+    svc.index(Document("v", "vacaciones quince días hábiles"))
+    out = await svc.answer("vacaciones días")
+    assert out.citas == []
+
+
 async def test_sin_contexto_escala_a_humano(store):
     from asistente.services.rag import RagService
 

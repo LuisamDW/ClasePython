@@ -38,6 +38,22 @@ services:
     ports: ["127.0.0.1:11434:11434"]
     volumes: [ollama:/root/.ollama]
 
+  # Clase 3, práctica para casa (almacen_vectores/):  docker compose --profile pg up -d db
+  db:
+    profiles: ["pg"]
+    image: pgvector/pgvector:0.8.1-pg17 # PostgreSQL 17 con la extensión pgvector, versión fija
+    ports: ["127.0.0.1:5433:5432"] # 5433: no choca con un PostgreSQL que ya tenga en el 5432
+    environment: # usuario y clave de demostración, solo para este equipo
+      POSTGRES_USER: asistente
+      POSTGRES_PASSWORD: asistente
+      POSTGRES_DB: asistente
+    volumes: [pgdatos:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "asistente"]
+      interval: 2s
+      retries: 15
+
 volumes:
   caddy_data:
   ollama:
+  pgdatos:

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from asistente.adapters.embeddings.providers import HashingEmbedding
+from asistente.adapters.embeddings.providers import build_embedder
 from asistente.adapters.llm.providers import FakeLLM
 from asistente.adapters.persistence.memory import InMemoryStore, InMemoryUnitOfWork
 from asistente.services.rag import RagService
@@ -36,8 +36,9 @@ def store() -> InMemoryStore:
 
 @pytest.fixture
 def rag(store: InMemoryStore) -> RagService:
+    # EMBEDDING_PROVIDER=ollama uv run pytest tests/evals -v  → la prueba xfail pasa (clase 3)
     svc = RagService(
-        lambda: InMemoryUnitOfWork(store), HashingEmbedding(), FakeLLM([respuesta_json()])
+        lambda: InMemoryUnitOfWork(store), build_embedder(), FakeLLM([respuesta_json()])
     )
     from asistente.domain.models import Document
 
