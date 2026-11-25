@@ -6,6 +6,7 @@ import pytest
 
 from asistente.adapters.embeddings.providers import (
     HashingEmbedding,
+    OllamaEmbedding,
     SlowEmbedding,
     build_embedder,
 )
@@ -82,6 +83,15 @@ async def test_no_reintenta_errores_permanentes_y_se_rinde_al_final():
     with pytest.raises(ProviderUnavailableError):
         await RetryingLLM(siempre_caido, attempts=3, sleep=dormir).complete(HOLA)
     assert siempre_caido.llamadas == 3
+
+
+# taller: s10
+def test_ollama_embedding_apunta_a_ollama(monkeypatch):
+    pytest.importorskip("openai")  # extra "llm": uv sync --extra llm
+    monkeypatch.setenv("OLLAMA_URL", "http://ollama.local:11434/v1")
+    emb = OllamaEmbedding()
+    assert emb.dimensions == 1024
+    assert str(emb._client.base_url).startswith("http://ollama.local:11434/v1")
 
 
 def test_fabrica_de_embeddings():

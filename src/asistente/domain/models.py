@@ -124,4 +124,7 @@ class Conversation:
     # taller: s09
     def replace_history(self, summary: str, recent: list[Message]) -> None:
         """Sesión 9: reemplaza los turnos antiguos por un resumen y conserva los recientes."""
-        raise NotImplementedError
+        if any(m.role is Role.SYSTEM for m in recent):
+            raise ValueError("Los mensajes recientes no pueden incluir el de sistema")
+        self.summary = summary.strip()
+        self._messages = list(recent)

@@ -6,14 +6,16 @@ escribe el suyo en services/su_tarea.py con su propia tarea, sus casos y su tabl
 
 from __future__ import annotations
 
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from asistente.domain.models import Message
+from asistente.domain.models import Message, Role
 from asistente.domain.ports import LLMProvider
+from asistente.services.structured import complete_structured
 
 Categoria = Literal["vacaciones", "nomina", "certificados", "incapacidades", "otro"]
 Urgencia = Literal["alta", "normal"]
@@ -66,7 +68,14 @@ def construir_mensajes(
     prompt: str, correo: str, *, ejemplos: Sequence[tuple[str, Clasificacion]] = ()
 ) -> list[Message]:
     """Sistema + ejemplos como turnos anteriores (few-shot) + el correo delimitado."""
-    raise NotImplementedError
+    mensajes = [Message(Role.SYSTEM, prompt)]
+    for texto, esperado in ejemplos:
+        mensajes += [
+            Message(Role.USER, f"<correo>{texto}</correo>"),
+            Message(Role.ASSISTANT, esperado.model_dump_json()),
+        ]
+    mensajes.append(Message(Role.USER, f"<correo>{correo}</correo>"))
+    return mensajes
 
 
 @dataclass(frozen=True)
@@ -84,4 +93,12 @@ async def evaluar(
     ejemplos: Sequence[tuple[str, Clasificacion]] = (),
 ) -> Resultado:
     """Proporción de casos con categoría y urgencia correctas, y el tiempo promedio por caso."""
-    raise NotImplementedError
+    aciertos = 0
+    inicio = time.perf_counter()
+    for correo, categoria, urgencia in casos:
+        r = await complete_structured(
+            llm, construir_mensajes(prompt, correo, ejemplos=ejemplos), Clasificacion
+        )
+        aciertos += (r.categoria, r.urgencia) == (categoria, urgencia)
+    total = len(casos) or 1
+    return Resultado(aciertos / total, (time.perf_counter() - inicio) / total)

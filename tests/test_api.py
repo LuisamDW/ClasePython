@@ -98,6 +98,17 @@ def test_consultar_documento_y_404(client):
     assert falta.status_code == 404 and "No existe" in falta.json()["detail"]
 
 
+# taller: s11
+def test_subir_archivos(client):
+    admin = _token(client, "admin", "admin123")
+    ok = _subir(client, admin, POLITICA.encode())
+    assert ok.status_code == 201 and ok.json()["chunks"] >= 1
+    disfrazado = _subir(client, admin, b"MZ\x90\x00", "factura.pdf", "application/pdf")
+    assert disfrazado.status_code == 415
+    analista = _token(client, "analista", "analista123")
+    assert _subir(client, analista, POLITICA.encode()).status_code == 403
+
+
 # taller: s07
 def test_token_vencido_es_401(client, monkeypatch):
     from datetime import timedelta
