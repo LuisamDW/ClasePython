@@ -17,6 +17,7 @@ dependencies = [
 llm = ["openai>=1.40", "anthropic>=0.40"]
 embeddings = ["sentence-transformers>=3.0"]
 docs = ["pymupdf>=1.24", "pytesseract>=0.3", "pillow>=10"]
+pg = ["psycopg[binary]>=3.2"]  # práctica para casa de la clase 3: almacen_vectores/
 
 [dependency-groups]
 dev = [
@@ -55,12 +56,14 @@ ignore = ["ANN401"]
 "fundamentos/**" = ["S101", "ANN", "N818"]
 "publicacion/plantilla/tests/**" = ["S101", "ANN"]
 "prueba_final/**" = ["S101", "ANN", "B017"]
+"prueba_final_c4/**" = ["S101", "ANN", "B017"]
 "introduccion/**" = ["S101", "ANN"]
 "tipos_de_datos/**" = ["S101", "ANN"]
 "pruebas_pytest/**" = ["S101", "ANN"]
 "poo/**" = ["S101", "ANN", "N818"]
 "buenas_practicas/**" = ["S101", "ANN", "N818"]
 "patrones/**" = ["S101", "ANN", "N818"]
+"almacen_vectores/**" = ["S101", "ANN"]
 
 [tool.mypy]
 strict = true

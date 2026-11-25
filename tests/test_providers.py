@@ -10,6 +10,7 @@ from asistente.adapters.embeddings.providers import (
     build_embedder,
 )
 from asistente.adapters.llm.providers import FakeLLM, build_llm
+from asistente.adapters.llm.resilience import RetryingLLM
 from asistente.domain.errors import ProviderUnavailableError, UnknownProviderError
 from asistente.domain.models import Message, Role
 
@@ -52,6 +53,35 @@ def test_slow_embedding_espera_y_delega():
     vectores = lento.embed(["a", "b"])
     assert time.perf_counter() - inicio >= 0.05
     assert vectores == HashingEmbedding().embed(["a", "b"]) and lento.dimensions == 512
+
+
+# taller: s08
+async def test_reintenta_con_espera_creciente_ante_fallas_transitorias():
+    esperas = []
+
+    async def dormir(s):
+        esperas.append(s)
+
+    inner = Intermitente(fallas=2)
+    llm = RetryingLLM(inner, attempts=4, base_delay=1.0, sleep=dormir)
+    assert await llm.complete(HOLA) == "ok" and inner.llamadas == 3
+    assert 1 <= esperas[0] < 2 and 2 <= esperas[1] < 3
+    assert llm.name == "intermitente+reintentos"
+
+
+# taller: s08
+async def test_no_reintenta_errores_permanentes_y_se_rinde_al_final():
+    async def dormir(s):
+        pass
+
+    permanente = Intermitente(fallas=9, error=PermissionError)
+    with pytest.raises(PermissionError):
+        await RetryingLLM(permanente, sleep=dormir).complete(HOLA)
+    assert permanente.llamadas == 1
+    siempre_caido = Intermitente(fallas=9)
+    with pytest.raises(ProviderUnavailableError):
+        await RetryingLLM(siempre_caido, attempts=3, sleep=dormir).complete(HOLA)
+    assert siempre_caido.llamadas == 3
 
 
 def test_fabrica_de_embeddings():

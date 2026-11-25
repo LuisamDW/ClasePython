@@ -35,6 +35,32 @@ def test_analista_no_puede_cargar_documentos(client):
     assert r.status_code == 403
 
 
+# taller: s08
+def test_flujo_completo(client):
+    admin = _token(client, "admin", "admin123")
+    r = client.post(
+        "/v1/documents", json={"title": "vacaciones", "content": POLITICA}, headers=admin
+    )
+    assert r.status_code == 201
+
+    h = _token(client, "analista", "analista123")
+    r = client.post("/v1/ask", json={"question": "¿Cuántos días de vacaciones?"}, headers=h)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["citas"][0]["fuente"] == 1
+
+    # mismo hilo de conversación
+    r2 = client.post(
+        "/v1/ask",
+        json={
+            "question": "¿y con cuánta anticipación?",
+            "conversation_id": body["conversation_id"],
+        },
+        headers=h,
+    )
+    assert r2.json()["conversation_id"] == body["conversation_id"]
+
+
 def test_conversacion_ajena_no_se_comparte(client):
     analista = _token(client, "analista", "analista123")
     admin = _token(client, "admin", "admin123")
