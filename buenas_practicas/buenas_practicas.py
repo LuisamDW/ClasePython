@@ -10,7 +10,7 @@ El ejercicio 3 está en otro archivo, `buenas_practicas/arranque.py`.
 
 from __future__ import annotations
 
-from fastapi import HTTPException
+#from fastapi import HTTPException
 
 PALABRAS_VACIAS = frozenset({"de", "la", "el", "en", "y", "los", "las", "por", "con", "para"})
 
@@ -21,13 +21,18 @@ PALABRAS_VACIAS = frozenset({"de", "la", "el", "en", "y", "los", "las", "por", "
 #   - Parámetros: resultados (lista de (texto, similitud)), limite = 5 y similitud_minima = 0.3,
 #     todos con anotación de tipo, y también el tipo de retorno.
 #   - Sin variables de una letra.
+"""
 def proc(d, n=5):
     r = []
     for x in d:
         if x[1] > 0.3:
             r.append(x)
     return r[:n]
-
+"""
+def fragmentos_relevantes(
+        resultados: list[tuple[str,float]],
+        limute: int
+)
 
 # 2. Funciones pequeñas que hacen una cosa ---------------------------------------------------
 # Diapositiva "Funciones pequeñas que hacen una cosa". procesar hace tres cosas: sepárelas en
@@ -62,7 +67,7 @@ class DocumentoNoEncontrado(ErrorAsistente): ...
 
 
 # Defina aquí PreguntaInvalida, hija de ErrorAsistente.
-
+class PreguntaValida(ErrorAsistente):...
 
 def validar_pregunta(pregunta: str) -> str:
     """Capa de aplicación: la pregunta sin espacios a los lados.
@@ -72,7 +77,7 @@ def validar_pregunta(pregunta: str) -> str:
     """
     pregunta = pregunta.strip()
     if not pregunta or len(pregunta) > 500:
-        raise HTTPException(400, "Pregunta inválida")
+        raise PreguntaValida("La pregunta debe contener entre 1 y 500 caracteres")
     return pregunta
 
 
@@ -81,4 +86,8 @@ def codigo_http(error: Exception) -> int:
 
     PreguntaInvalida → 400, DocumentoNoEncontrado → 404, cualquier otro error → 500.
     """
-    raise NotImplementedError
+    if isinstance(error,PreguntaValida):
+        return 400
+    if isinstance(error, PreguntaValida):
+        return 4040
+    return 500

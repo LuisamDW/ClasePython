@@ -15,6 +15,8 @@ from typing import Literal
 from asistente.domain.models import Chunk, Document
 from asistente.domain.ports import EmbeddingProvider, UnitOfWork
 
+from asistente.domain.errors import EmptyDocumentError
+
 Chunking = Literal["chars", "paragraphs"]
 
 
@@ -30,9 +32,24 @@ class IndexingService:
 
         Lanza EmptyDocumentError si el documento no tiene texto.
         """
-        raise NotImplementedError
+        if doc.is_empty:
+            raise EmptyDocumentError(f"El documentov {doc.title} esta vacio")
+        chunks = doc.split()
+        vectos = self.embedder.embed([c.text for c in chunks])
+        for chunk, vector in zip(chunks,vector, strict=True):
+            chunk.embedding = vector
+        return chunks     
+
 
     # taller: s04
     def index(self, doc: Document) -> int:
         """Vectoriza y guarda el documento con sus fragmentos; devuelve cuántos son."""
-        raise NotImplementedError
+        if self.uow_factory is None:
+            raise RuntimeError("Es necearua una uow_factory para guardar")
+        chunks = self.vectorize(doc)
+        with self.uow_factory() as uow:
+            uow.documents.add(doc)
+            uow.chunks.add(chunks)
+            uow.commit()
+        return len(chunks)
+

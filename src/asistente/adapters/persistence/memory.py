@@ -82,14 +82,18 @@ class InMemoryUnitOfWork:
         tb: TracebackType | None,
     ) -> None:
         """Al salir del bloque with: si no hubo commit explícito (o hubo excepción), se descarta."""
-        raise NotImplementedError
+        self.rollback()
 
     # taller: s04
     def commit(self) -> None:
         """Aplica de una vez todo lo pendiente y deja la unidad limpia."""
-        raise NotImplementedError
+        for doc in self.documents.pending:
+            self.store.documents[doc.id] = doc
+        self.store.chunks.extend(self.chunks.pending)
+        self.rollback()
 
     # taller: s04
     def rollback(self) -> None:
         """Descarta todo lo pendiente."""
-        raise NotImplementedError
+        self.documents.pending.clear()
+        self.chunks.pending.clear()
