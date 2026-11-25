@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from asistente.domain.models import Conversation
+from asistente.domain.models import Conversation, Message, Role
 from asistente.domain.ports import LLMProvider
 
 RESUMIR = (
@@ -20,4 +20,12 @@ async def compactar(
     Conserva textuales los últimos `conservar`. El resumen anterior entra en el nuevo, para no
     perder lo que ya se había resumido. Devuelve True si compactó.
     """
-    raise NotImplementedError
+    mensajes = conv.messages
+    if len(mensajes) <= umbral or len(mensajes) <= conservar:
+        return False
+    antiguos, recientes = mensajes[:-conservar], list(mensajes[-conservar:])
+    previo = f"Resumen previo:\n{conv.summary}\n\n" if conv.summary else ""
+    texto = previo + "\n".join(f"{m.role.value}: {m.content}" for m in antiguos)
+    resumen = await llm.complete([Message(Role.SYSTEM, RESUMIR), Message(Role.USER, texto)])
+    conv.replace_history(summary=resumen, recent=recientes)
+    return True

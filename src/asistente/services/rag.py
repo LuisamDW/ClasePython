@@ -98,4 +98,7 @@ class RagService:
         Solo se aceptan citas a fragmentos entregados; sin citas válidas, la confianza no pasa
         de 0.5 y se escala a una persona.
         """
-        raise NotImplementedError
+        result.citas = [c for c in result.citas if 1 <= c.fuente <= fragmentos]
+        if not result.citas:
+            result.confianza = min(result.confianza, 0.5)
+            result.requiere_humano = True

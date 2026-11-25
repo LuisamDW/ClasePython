@@ -54,3 +54,23 @@ def test_si_la_vectorizacion_falla_no_queda_nada_guardado():
     with pytest.raises(ValueError):
         svc.index(Document("t", TEXTO))
     assert store.documents == {} and store.chunks == []
+
+
+# taller: s10
+def test_fragmentos_por_parrafos_llevan_el_titulo():
+    doc = Document(
+        "Política de viáticos",
+        "Primer párrafo sobre topes.\n\nSegundo párrafo.\n\n" + "Largo " * 400,
+    )
+    chunks = doc.split_paragraphs(max_chars=600)
+    assert all(c.text.startswith("Política de viáticos\n") for c in chunks)
+    assert "Primer párrafo sobre topes.\n\nSegundo párrafo." in chunks[0].text
+    assert all(len(c.text) <= 600 for c in chunks)
+    assert Document("t", "  ").split_paragraphs() == []
+
+
+# taller: s10
+def test_indexar_por_parrafos():
+    svc = IndexingService(HashingEmbedding(), chunking="paragraphs")
+    chunks = svc.vectorize(Document("Título", "Uno.\n\nDos."))
+    assert len(chunks) == 1 and chunks[0].text == "Título\nUno.\n\nDos."
